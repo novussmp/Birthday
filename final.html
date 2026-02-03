@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet">
+
+<style>
+/* ---------- RESET ---------- */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Allura', cursive;
+  background:#fff;
+  overflow-x:hidden;
+}
+
+/* ---------- SECTION BASE ---------- */
+section {
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  opacity:0;
+  transform:translateY(40px);
+  transition: all 1.4s ease;
+}
+section.show {
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ---------- PAGE COLORS ---------- */
+.intro { background:linear-gradient(#fffafc,#fde1ec); }
+.birthday { background:linear-gradient(#fde1ec,#f9c5d1); }
+.memories { background:linear-gradient(#f9c5d1,#fffafc); }
+.heart-section { background:linear-gradient(#fffafc,#f9c5d1); }
+.love-final { background:linear-gradient(#fde1ec,#fff); }
+
+/* ---------- TEXT ---------- */
+h1 {
+  font-size:clamp(3rem,7vw,4.8rem);
+  color:#b03070;
+}
+.memories p {
+  font-size:2.3rem;
+  opacity:0.75;
+}
+
+/* ---------- HEART ---------- */
+#heartBtn {
+  font-size:76px;
+  background:none;
+  border:none;
+  cursor:pointer;
+  user-select:none;
+  transition: transform 0.15s ease;
+  padding: 20px;
+  position:relative;
+  z-index:1;
+}
+
+/* bounce on tap */
+#heartBtn.tap {
+  animation: bounce 0.18s ease;
+}
+@keyframes bounce {
+  0% { transform:scale(1); }
+  50% { transform:scale(1.25); }
+  100% { transform:scale(1); }
+}
+
+/* sparkles */
+.sparkle {
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:radial-gradient(circle, #ffe4e1 0%, transparent 70%);
+  border-radius:50%;
+  animation: sparkleAnim 0.8s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes sparkleAnim {
+  0% { opacity:1; transform:translate(0,0) scale(0.5); }
+  50% { opacity:0.8; transform:translate(var(--x), var(--y)) scale(1.2); }
+  100% { opacity:0; transform:translate(var(--x), var(--y)) scale(0.1); }
+}
+
+/* ---------- HIDDEN MESSAGE ---------- */
+.final-message {
+  position:absolute;
+  opacity:0;
+  transform:translateY(20px);
+  transition: all 1.2s ease;
+  font-size:2.4rem;
+  color:#4a4a4a;
+}
+.final-message.show {
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* glow */
+.glow {
+  position:absolute;
+  inset:-60px;
+  background:radial-gradient(circle,rgba(255,182,193,0.45),transparent 70%);
+  filter:blur(35px);
+  animation: glowPulse 6s ease-in-out infinite;
+  z-index:-1;
+}
+@keyframes glowPulse {
+  0%,100% { opacity:0.45; transform:scale(1); }
+  50% { opacity:0.7; transform:scale(1.15); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<section class="intro">
+  <h1>Hey Cutuu 💕</h1>
+</section>
+
+<!-- PAGE 2 -->
+<section class="birthday">
+  <h1>Happy Birthday 🥰</h1>
+</section>
+
+<!-- PAGE 3 -->
+<section class="memories">
+  <p>Some moments are just… special ✨</p>
+</section>
+
+<!-- PAGE 4 + 5 (CLIMAX) -->
+<section class="heart-section" id="heartSection">
+  <button id="heartBtn" aria-label="Tap heart to reveal message">💖</button>
+
+  <div class="final-message" id="finalMessage">
+    <div class="glow"></div>
+    <p>
+      <strong>My sleepyhead princess,</strong><br>
+      <strong>the love of my life.</strong><br>
+      I am grateful that we met each other… 🫶
+    </p>
+  </div>
+</section>
+
+<!-- FINAL PAGE -->
+<section class="love-final">
+  <h1>I Love You 💖</h1>
+</section>
+
+<script>
+/* ---------- SCROLL TRANSITIONS ---------- */
+const sections = document.querySelectorAll("section");
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("show");
+    }
+  });
+},{threshold:0.3});
+sections.forEach(s=>observer.observe(s));
+
+/* ---------- HEART LOGIC WITH SPARKLES ---------- */
+let taps = 0;
+const heart = document.getElementById("heartBtn");
+const message = document.getElementById("finalMessage");
+
+heart.addEventListener("click", (e) => {
+  taps++;
+
+  // bounce animation
+  heart.classList.remove("tap");
+  void heart.offsetWidth;
+  heart.classList.add("tap");
+
+  // create sparkles
+  for(let i=0;i<5;i++){
+    const sparkle = document.createElement("div");
+    sparkle.className = "sparkle";
+    const x = (Math.random()*200-100)+"px";
+    const y = (Math.random()*-150)+"px";
+    sparkle.style.setProperty('--x', x);
+    sparkle.style.setProperty('--y', y);
+    sparkle.style.left = e.clientX - heart.getBoundingClientRect().left + "px";
+    sparkle.style.top = e.clientY - heart.getBoundingClientRect().top + "px";
+    heart.appendChild(sparkle);
+    setTimeout(()=>sparkle.remove(),800);
+  }
+
+  if (taps >= 10) {
+    heart.disabled = true;
+    heart.style.display = "none";
+    message.classList.add("show");
+  }
+});
+</script>
+
+</body>
+</html>
